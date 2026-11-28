@@ -6,8 +6,12 @@ import type { Condicion, CondicionPorAlumno, Materia } from "../../api/types";
 import { borrarCondicion, setCondicion } from "./api";
 import { alCambiarEstado } from "../calendario/horarioAutomatico";
 import { NOTAS_APROBADA, NO_ME_INTERESA, condicionesPara } from "./condiciones";
+import programasJson from "../../data/programas.json";
 
 const PENDIENTE = "Pendiente";
+
+// Link directo al programa en Drive, por nombre de materia (ver src/data/programas.json)
+const PROGRAMAS: Record<string, string> = programasJson;
 
 // Texto corto para que los estados entren en una fila en el celular
 const CORTO: Record<string, string> = {
@@ -88,14 +92,19 @@ function CondicionEnMaterias({ materias, condiciones, misCondiciones, onCambio }
             <div className="materia-fila__info">
               <div className="materia-fila__titulo">
                 <h3>{materia.nombre}</h3>
-                {materia.programa && (
+                {(PROGRAMAS[materia.nombre] ?? materia.programa) && (
                   <a
                     className="materia-fila__programa"
-                    href={materia.programa}
+                    href={PROGRAMAS[materia.nombre] ?? materia.programa}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title="Ver programa">
-                    <span className="material-symbols-rounded">description</span>
+                    aria-label={`Ver programa de ${materia.nombre}`}>
+                    <span className="material-symbols-rounded" aria-hidden="true">
+                      menu_book
+                    </span>
+                    <span className="materia-fila__programa-texto" aria-hidden="true">
+                      Ver programa
+                    </span>
                   </a>
                 )}
               </div>
